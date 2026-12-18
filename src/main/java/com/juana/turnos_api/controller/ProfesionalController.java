@@ -19,39 +19,28 @@ public class ProfesionalController {
     private final ProfesionalService profesionalService;
 
     @GetMapping
-    public ResponseEntity<List<Profesional>> listar() {
-        return ResponseEntity.ok(profesionalService.listar());
+    public List<Profesional> listar() {
+        return profesionalService.listar();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Profesional> buscarPorId(@PathVariable Long id) {
-        Optional<Profesional> encontrado = profesionalService.buscarPorId(id);
-        if (encontrado.isPresent()) {
-            return ResponseEntity.ok(encontrado.get());
-        }
-        return ResponseEntity.notFound().build();
+    public Profesional buscarPorId(@PathVariable Long id) {
+        return profesionalService.buscarPorId(id);
     }
 
     @PostMapping
     public ResponseEntity<Profesional> crear(@Valid @RequestBody Profesional profesional) {
-        Profesional creado = profesionalService.crear(profesional);
-        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
+        return ResponseEntity.status(HttpStatus.CREATED).body(profesionalService.crear(profesional));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Profesional> actualizar(@PathVariable Long id, @Valid @RequestBody Profesional datosNuevos) {
-        Optional<Profesional> actualizado = profesionalService.actualizar(id, datosNuevos);
-        if (actualizado.isPresent()) {
-            return ResponseEntity.ok(actualizado.get());
-        }
-        return ResponseEntity.notFound().build();
+    public Profesional actualizar(@PathVariable Long id, @Valid @RequestBody Profesional datosNuevos) {
+        return profesionalService.actualizar(id, datosNuevos);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        if (profesionalService.eliminar(id)) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        profesionalService.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }

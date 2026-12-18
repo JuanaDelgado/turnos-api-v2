@@ -1,5 +1,6 @@
 package com.juana.turnos_api.service;
 
+import com.juana.turnos_api.exception.RecursoNoEncontradoException;
 import com.juana.turnos_api.model.Cliente;
 import com.juana.turnos_api.repository.ClienteRepository;
 import lombok.RequiredArgsConstructor;
@@ -18,8 +19,9 @@ public class ClienteService {
         return clienteRepository.findAll();
     }
 
-    public Optional<Cliente> buscarPorId(Long id) {
-        return clienteRepository.findById(id);
+    public Cliente buscarPorId(Long id) {
+        return clienteRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el cliente con id " + id));
     }
 
     public Cliente crear(Cliente cliente) {
@@ -27,24 +29,17 @@ public class ClienteService {
         return clienteRepository.save(cliente);
     }
 
-    public Optional<Cliente> actualizar(Long id, Cliente datosNuevos) {
-        Optional<Cliente> encontrado = buscarPorId(id);
-        if (encontrado.isEmpty()) {
-            return Optional.empty();
-        }
-        Cliente cliente = encontrado.get();
-        cliente.setNombre(datosNuevos.getNombre());
-        cliente.setEmail(datosNuevos.getEmail());
-        cliente.setTelefono(datosNuevos.getTelefono());
-        return Optional.of(clienteRepository.save(cliente));
+    public Cliente actualizar(Long id, Cliente datosNuevos) {
+        Cliente encontrado = buscarPorId(id);
+        encontrado.setNombre(datosNuevos.getNombre());
+        encontrado.setEmail(datosNuevos.getEmail());
+        encontrado.setTelefono(datosNuevos.getTelefono());
+        return clienteRepository.save(encontrado);
 
     }
 
-    public boolean eliminar(Long id) {
-        if (!clienteRepository.existsById(id)){
-            return false;
-        }
-        clienteRepository.deleteById(id);
-        return true;
+    public void eliminar(Long id) {
+        Cliente existente = buscarPorId(id);
+        clienteRepository.delete(existente);
     }
 }
