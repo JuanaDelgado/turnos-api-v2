@@ -67,4 +67,13 @@ public class GlobalExceptionHandler {
         return construir(HttpStatus.NOT_FOUND, "No existe la ruta pedida", Map.of());
     }
 
+    @ExceptionHandler(HorarioOcupadoException.class)
+    public ResponseEntity<ErrorResponse> manejarHorarioOcupado(HorarioOcupadoException ex) {
+        return construir(HttpStatus.CONFLICT, ex.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(ReglaNegocioException.class)
+    public ResponseEntity<ErrorResponse> manejarReglaNegocio(ReglaNegocioException ex) {
+        return construir(HttpStatus.BAD_REQUEST, ex.getMessage(), Map.of());
+    }
 }
